@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Types of Acceleration Lab</title>
+<meta name="claude:search" content="A Grade 8 science virtual lab on types of acceleration. Students watch three cars (speeding up, slowing down, constant speed) move along a road while a live speed-time graph draws, then answer multiple-choice questions with instant feedback. A conclusion station compares all three cars.">
+<style>
+/* Layout: navy header with station tabs; left = road with car + two live graphs; right = questions */
+:root{
+  --bg:#edf4fb; --card:#ffffff; --ink:#17304a; --muted:#5a6b7d; --line:#cfdbe8;
+  --navy:#102c4b; --a:#1f6fd1; --b:#d9541e; --c:#1f8a4c; --ok:#1f8a4c; --bad:#c0392b;
+  --road:#5d6b78; --grass:#cfe8c4; --tab:#dbe7f3; --grid:#e3ebf3; --mark:#17304a;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1720; --card:#18232f; --ink:#e3ecf5; --muted:#9db0c3; --line:#2c3c4d;
+  --navy:#0a1a2c; --a:#5aa2f5; --b:#f2864f; --c:#4cc483; --ok:#4cc483; --bad:#f07264;
+  --road:#3a4652; --grass:#22362a; --tab:#22303e; --grid:#243241; --mark:#e3ecf5; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.45 Arial,Helvetica,sans-serif}
+header{background:var(--navy);color:#fff;padding:8px max(16px,2vw);display:flex;align-items:center;justify-content:space-between;gap:10px 18px;flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(20px,2.4vw,28px)}
+header small{opacity:.8;font-size:15px}
+header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+nav.tabs{display:flex;gap:6px;padding:10px max(16px,2vw) 0;flex-wrap:wrap}
+nav.tabs button{border-radius:12px 12px 0 0;border:1px solid var(--line);border-bottom:0;background:var(--tab);font-size:clamp(15px,1.5vw,19px);padding:10px 18px}
+nav.tabs button.active{background:var(--card);color:var(--ink);box-shadow:0 -3px 0 var(--accent,var(--a)) inset}
+nav.tabs .done-mark{color:var(--ok);margin-left:6px}
+.wrap{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(300px,1fr);gap:14px;padding:0 max(16px,2vw) 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.bench{border-top-left-radius:0;padding:12px 14px;display:grid;gap:10px;align-content:start}
+.goal{margin:0;font-size:clamp(16px,1.5vw,19px)}
+.road-wrap{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.readouts{display:flex;gap:18px;justify-content:center;font-variant-numeric:tabular-nums;font-size:17px;flex-wrap:wrap}
+.readouts b{font-size:21px}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.graphs{display:grid;gap:10px}
+.graph-wrap{border:1px solid var(--line);border-radius:12px;padding:6px 8px}
+.graph-wrap h3{margin:0 0 2px;font-size:16px;color:var(--muted)}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+button{font:700 17px Arial,Helvetica,sans-serif;border:1px solid var(--line);border-radius:999px;padding:10px 20px;background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--a)}
+button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--accent,var(--a));border-color:var(--accent,var(--a));color:#fff;font-size:20px;padding:12px 30px}
+.toggle{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:16px}
+.toggle input{width:20px;height:20px}
+aside{padding:14px 16px;display:flex;flex-direction:column;gap:12px;align-self:start}
+aside h2{margin:0;font-size:clamp(19px,1.8vw,23px)}
+.hint{margin:0;color:var(--muted);font-size:16px}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px}
+.q.locked{opacity:.5;pointer-events:none}
+.q p{margin:0;font-weight:700}
+.q .qid{display:inline-block;background:var(--navy);color:#fff;border-radius:8px;padding:0 8px;margin-right:6px}
+.choices{display:grid;gap:8px}
+.choices button{border-radius:12px;text-align:left}
+.choices button.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.choices button.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.fb{margin:0;font-size:16px;font-weight:400 !important}
+.fb.good{color:var(--ok)} .fb.bad{color:var(--bad)}
+#qs{display:grid;gap:10px}
+.score{margin:0;font-weight:700;text-align:center}
+/* conclusion */
+.concl{display:none;align-self:start}
+.mini-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mini{border:1px solid var(--line);border-radius:12px;padding:6px 8px;text-align:center}
+.mini h3{margin:0;font-size:17px}
+.mini .sub{font-size:14px;color:var(--muted);margin:0}
+table.sum{width:100%;border-collapse:collapse;font-size:16px}
+table.sum th,table.sum td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+table.sum th{background:var(--tab)}
+table.sum td.blank{color:var(--muted)}
+@media (max-width:980px){.wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){body{font-size:16px}.graphs,.mini-row{grid-template-columns:1fr}button.primary{padding:10px 22px}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Types of Acceleration Lab</h1>
+    <small>Grade 8 Science · Motion · Speeding up, slowing down and constant speed</small>
+  </div>
+  <button id="fs" type="button" title="Full screen (F)">⛶ Full screen</button>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Lab station">
+  <button data-s="A" role="tab">Station 1 · Car A</button>
+  <button data-s="B" role="tab">Station 2 · Car B</button>
+  <button data-s="C" role="tab">Station 3 · Car C</button>
+  <button data-s="D" role="tab">Station 4 · Conclusion</button>
+</nav>
+
+<div class="wrap">
+  <!-- stations 1-3 -->
+  <section class="card bench sim" aria-label="Simulation">
+    <p class="goal" id="goal"></p>
+    <div class="road-wrap"><svg id="road" viewBox="0 0 1000 190" role="img" aria-label="Car on a road"></svg></div>
+    <div class="readouts">
+      <span>Time: <b id="tOut">0.0</b> s</span>
+      <span>Speed: <b id="vOut">0.0</b> m/s</span>
+      <span>Distance: <b id="dOut">0.0</b> m</span>
+    </div>
+    <div class="controls">
+      <button id="go" class="primary" type="button">▶ Start</button>
+      <button id="restart" type="button">↺ Restart</button>
+      <label class="toggle"><input type="checkbox" id="slow"> Slow motion</label>
+      <label class="toggle"><input type="checkbox" id="dots" checked> Mark every 0.5 s</label>
+    </div>
+    <div class="graphs">
+      <div class="graph-wrap"><h3>Speed–time graph</h3><svg id="gV" viewBox="0 0 900 300" role="img" aria-label="Speed against time"></svg></div>
+    </div>
+  </section>
+
+  <!-- station 4 -->
+  <section class="card bench concl" aria-label="Conclusion">
+    <p class="goal">Compare the three cars. Their speed–time graphs are shown below (run each car in its station first).</p>
+    <div class="mini-row" id="minis"></div>
+    <table class="sum" aria-label="Summary">
+      <thead><tr><th></th><th>Car A</th><th>Car B</th><th>Car C</th></tr></thead>
+      <tbody>
+        <tr><th>Motion</th><td id="sA1" class="blank">?</td><td id="sB1" class="blank">?</td><td id="sC1" class="blank">?</td></tr>
+        <tr><th>Type of acceleration</th><td id="sA2" class="blank">?</td><td id="sB2" class="blank">?</td><td id="sC2" class="blank">?</td></tr>
+      </tbody>
+    </table>
+    <p class="hint">The table fills in as you answer correctly in Stations 1–3.</p>
+  </section>
+
+  <aside class="card" aria-label="Questions">
+    <h2 id="qTitle"></h2>
+    <p class="hint" id="qHint"></p>
+    <div id="qs"></div>
+    <p class="score" id="score"></p>
+  </aside>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const T_END=6, V_MAX=20, D_MAX=70;      // graph axes shared by all cars
+const RX0=130, RX1=950;                   // road: 0 m … 70 m in px
+const px=d=>RX0+(RX1-RX0)*d/D_MAX;
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+const MOTION=['It speeds up','It slows down','It moves with a constant speed'];
+const ACC=['Positive acceleration','Negative acceleration (deceleration)','Zero acceleration (constant speed)'];
+const MOTION_SHORT=['Speeds up','Slows down','Constant speed'];
+const ACC_SHORT=['Positive','Negative (deceleration)','Zero'];
+
+const CARS={
+  A:{name:'Car A',color:'--a',v0:2, a:3,  m:0, n:'1'},
+  B:{name:'Car B',color:'--b',v0:18,a:-3, m:1, n:'2'},
+  C:{name:'Car C',color:'--c',v0:10,a:0,  m:2, n:'3'}
+};
+const speed=(c,t)=>Math.max(0,c.v0+c.a*t);
+const dist=(c,t)=>c.v0*t+0.5*c.a*t*t;
+
+function carQs(k){
+  const c=CARS[k], m=c.m;
+  return [
+    {id:'1',text:`How does ${c.name} move?`,options:MOTION,answer:m,
+     good:['Correct! Its speed keeps increasing: it covers more distance every half-second and the speed–time line goes up.',
+           'Correct! Its speed keeps decreasing until it stops: the gaps get shorter and the speed–time line goes down.',
+           'Correct! Its speed stays the same: equal gaps every half-second and a flat speed–time line.'][m],
+     bad:'Not quite. Watch the gaps between the marks on the road and the shape of the speed–time graph, then try again.'},
+    {id:'2',text:`Which type of acceleration does ${c.name} show?`,options:ACC,answer:m,
+     good:['Correct! Speeding up means the speed increases with time: positive acceleration.',
+           'Correct! Slowing down means the speed decreases with time: negative acceleration, also called deceleration.',
+           'Correct! The speed does not change, so the change in speed is zero: zero acceleration.'][m],
+     bad:'Not quite. Think about what is happening to the speed: is it increasing, decreasing, or not changing?'}
+  ];
+}
+const CONCL=[
+  {id:'1',text:'A car that speeds up has…',options:ACC.slice(),answer:0,
+   good:'Correct! Increasing speed → positive acceleration (Car A).',bad:'Look back at Car A.'},
+  {id:'2',text:'A car that slows down has…',options:ACC.slice(),answer:1,
+   good:'Correct! Decreasing speed → negative acceleration, or deceleration (Car B).',bad:'Look back at Car B.'},
+  {id:'3',text:'A car that moves with a constant speed has…',options:ACC.slice(),answer:2,
+   good:'Correct! No change in speed → zero acceleration (Car C).',bad:'Look back at Car C.'},
+  {id:'4',text:'Acceleration is best described as…',options:['The distance an object travels','The rate of change of speed (or velocity) with time','The time an object takes to stop'],answer:1,
+   good:'Correct! Acceleration tells us how quickly the speed changes: up (positive), down (negative) or not at all (zero).',bad:'Think about what was different between the three cars.'}
+];
+
+const answers={A:{},B:{},C:{},D:{}};
+const watched={A:false,B:false,C:false};
+let cur='A', running=false, done=false, t=0, last=null;
+
+function mk(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.append(e);return e}
+function txt(tag,attrs,s,parent){const e=mk(tag,attrs,parent);e.textContent=s;return e}
+
+/* ---------- road ---------- */
+let carG, wheels=[], marksG, trailG;
+function buildRoad(){
+  const s=$('road'); s.replaceChildren();
+  mk('rect',{x:0,y:0,width:1000,height:190,fill:css('--grass')},s);
+  mk('rect',{x:0,y:96,width:1000,height:64,fill:css('--road')},s);
+  for(let x=0;x<1000;x+=50)mk('rect',{x,y:126,width:26,height:4,fill:'#ffffff',opacity:.7},s);
+  // distance scale
+  for(let d=0;d<=D_MAX;d+=10){
+    mk('line',{x1:px(d),x2:px(d),y1:160,y2:170,stroke:css('--ink'),'stroke-width':2},s);
+    txt('text',{x:px(d),y:186,'text-anchor':'middle','font-size':15,fill:css('--ink')},d+' m',s);
+  }
+  trailG=mk('g',{},s);
+  marksG=mk('g',{},s);
+  carG=mk('g',{},s);
+  const col=css(CARS[cur].color);
+  // car body (pointing right); origin at front bumper bottom
+  mk('path',{d:'M0,-14 L0,-34 Q-2,-40 -10,-40 L-32,-40 L-48,-62 Q-52,-66 -60,-66 L-88,-66 Q-96,-66 -100,-60 L-108,-40 Q-110,-40 -110,-34 L-110,-14 Z',fill:col,stroke:'#0b1d30','stroke-width':2},carG);
+  mk('path',{d:'M-38,-42 L-52,-60 L-72,-60 L-72,-42 Z',fill:'#cfe6ff'},carG);
+  mk('path',{d:'M-77,-42 L-77,-60 L-92,-60 L-100,-42 Z',fill:'#cfe6ff'},carG);
+  mk('rect',{x:-111,y:-34,width:5,height:8,fill:'#e02424'},carG);
+  txt('text',{x:-55,y:-20,'text-anchor':'middle','font-size':18,'font-weight':700,fill:'#fff'},cur,carG);
+  mk('rect',{x:-4,y:-34,width:5,height:8,fill:'#ffe066'},carG);
+  wheels=[];
+  [-86,-24].forEach(cx=>{
+    const w=mk('g',{transform:`translate(${cx},-12)`},carG);
+    mk('circle',{r:13,fill:'#1d1d1d'},w);mk('circle',{r:6,fill:'#bbb'},w);
+    mk('line',{x1:-6,x2:6,y1:0,y2:0,stroke:'#444','stroke-width':2},w);
+    wheels.push({g:w,cx});
+  });
+}
+function drawCar(){
+  const c=CARS[cur], d=dist(c,t);
+  carG.setAttribute('transform',`translate(${px(d)},140)`);
+  const ang=(d*60)%360;
+  wheels.forEach(w=>w.g.setAttribute('transform',`translate(${w.cx},-12) rotate(${ang})`));
+  marksG.replaceChildren();
+  if($('dots').checked){
+    for(let tm=0;tm<=t+1e-9;tm+=0.5){
+      const x=px(dist(c,tm));
+      mk('line',{x1:x,x2:x,y1:100,y2:156,stroke:css('--mark'),'stroke-width':1.5,'stroke-dasharray':'4 3',opacity:.5},marksG);
+      mk('circle',{cx:x,cy:110,r:6,fill:css(c.color),stroke:'#fff','stroke-width':1.5},marksG);
+    }
+  }
+}
+
+/* ---------- graphs ---------- */
+const G={x0:62,x1:462,y0:250,y1:16};
+function axes(svg,yMax,yStep,yLabel){
+  svg.replaceChildren();
+  G.x1=svg.viewBox.baseVal.width-18;
+  const gx=tt=>G.x0+(G.x1-G.x0)*tt/T_END, gy=v=>G.y0-(G.y0-G.y1)*v/yMax;
+  for(let tt=0;tt<=T_END;tt++){
+    mk('line',{x1:gx(tt),x2:gx(tt),y1:G.y1,y2:G.y0,stroke:css('--grid')},svg);
+    txt('text',{x:gx(tt),y:G.y0+20,'text-anchor':'middle','font-size':15,fill:css('--ink')},tt,svg);
+  }
+  for(let v=0;v<=yMax;v+=yStep){
+    mk('line',{x1:G.x0,x2:G.x1,y1:gy(v),y2:gy(v),stroke:css('--grid')},svg);
+    txt('text',{x:G.x0-8,y:gy(v)+5,'text-anchor':'end','font-size':15,fill:css('--ink')},v,svg);
+  }
+  mk('line',{x1:G.x0,x2:G.x1,y1:G.y0,y2:G.y0,stroke:css('--ink'),'stroke-width':2},svg);
+  mk('line',{x1:G.x0,x2:G.x0,y1:G.y0,y2:G.y1,stroke:css('--ink'),'stroke-width':2},svg);
+  txt('text',{x:(G.x0+G.x1)/2,y:G.y0+44,'text-anchor':'middle','font-size':16,'font-weight':700,fill:css('--muted')},'Time (s)',svg);
+  txt('text',{x:16,y:(G.y0+G.y1)/2,'text-anchor':'middle','font-size':16,'font-weight':700,fill:css('--muted'),transform:`rotate(-90 16 ${(G.y0+G.y1)/2})`},yLabel,svg);
+  return {gx,gy};
+}
+function plot(svg,fn,yMax,yStep,yLabel,col,tNow,big){
+  const {gx,gy}=axes(svg,yMax,yStep,yLabel);
+  if(tNow<=0)return;
+  let pts='';
+  const n=Math.max(2,Math.ceil(tNow*20));
+  for(let i=0;i<=n;i++){const tt=tNow*i/n;pts+=`${gx(tt).toFixed(1)},${gy(fn(tt)).toFixed(1)} `}
+  mk('polyline',{points:pts,fill:'none',stroke:col,'stroke-width':big?5:4,'stroke-linecap':'round','stroke-linejoin':'round'},svg);
+  if(big)mk('circle',{cx:gx(tNow),cy:gy(fn(tNow)),r:7,fill:col,stroke:'#fff','stroke-width':2},svg);
+}
+function drawGraphs(){
+  const c=CARS[cur], col=css(c.color);
+  plot($('gV'),tt=>speed(c,tt),V_MAX,5,'Speed (m/s)',col,t,true);
+}
+function readouts(){
+  const c=CARS[cur];
+  $('tOut').textContent=t.toFixed(1);
+  $('vOut').textContent=speed(c,t).toFixed(1);
+  $('dOut').textContent=dist(c,t).toFixed(1);
+}
+function render(){drawCar();drawGraphs();readouts()}
+
+/* ---------- run ---------- */
+function frame(ts){
+  if(!running)return;
+  if(last===null)last=ts;
+  const dt=Math.min(0.05,(ts-last)/1000)*($('slow').checked?0.35:1); last=ts;
+  t=Math.min(T_END,t+dt);
+  render();
+  if(t>=T_END){finish();return}
+  requestAnimationFrame(frame);
+}
+function finish(){
+  running=false;done=true;$('go').textContent='▶ Watch again';
+  if(!watched[cur]){watched[cur]=true;renderQs()}
+}
+function start(){
+  if(cur==='D')return;
+  if(running){running=false;$('go').textContent='▶ Continue';return}
+  if(done)restart();
+  running=true;last=null;$('go').textContent='⏸ Pause';
+  requestAnimationFrame(frame);
+}
+function restart(){running=false;done=false;t=0;last=null;$('go').textContent='▶ Start';if(cur!=='D')render()}
+
+/* ---------- questions ---------- */
+function mcq(q,store,locked){
+  const d=document.createElement('div'); d.className='q'+(locked?' locked':'');
+  d.innerHTML=`<p><span class="qid">${q.id}</span></p>`;
+  d.querySelector('p').append(q.text);
+  const ch=document.createElement('div'); ch.className='choices';
+  const fb=document.createElement('p'); fb.className='fb'; fb.setAttribute('aria-live','polite');
+  q.options.forEach((o,i)=>{
+    const b=document.createElement('button'); b.type='button'; b.textContent=String.fromCharCode(97+i)+') '+o;
+    b.onclick=()=>{store[q.id]=i;paint();updateScore();fillSummary();markTabs()};
+    ch.append(b);
+  });
+  function paint(){
+    const sel=store[q.id];
+    [...ch.children].forEach((b,i)=>{b.classList.toggle('right',sel===i&&i===q.answer);b.classList.toggle('wrong',sel===i&&i!==q.answer)});
+    if(sel===undefined){fb.textContent='';fb.className='fb'}
+    else if(sel===q.answer){fb.textContent='✓ '+q.good;fb.className='fb good'}
+    else{fb.textContent='✗ '+q.bad;fb.className='fb bad'}
+  }
+  d.append(ch,fb);paint();
+  return d;
+}
+function qList(){return cur==='D'?CONCL:carQs(cur)}
+function renderQs(){
+  const box=$('qs'); box.replaceChildren();
+  if(cur==='D'){
+    $('qTitle').textContent='Conclusion questions';
+    $('qHint').textContent='Use the three cars to work out the types of acceleration.';
+  }else{
+    $('qTitle').textContent=CARS[cur].name+': answer the questions';
+    $('qHint').textContent=watched[cur]?'Watch again with ↺ Restart whenever you need.':'Press ▶ Start and watch the car and its graph until the end. The questions open after that.';
+  }
+  const locked=cur!=='D'&&!watched[cur];
+  qList().forEach(q=>box.append(mcq(q,answers[cur],locked)));
+  updateScore();
+}
+function updateScore(){
+  const qs=qList(), st=answers[cur];
+  const right=qs.filter(q=>st[q.id]===q.answer).length;
+  $('score').textContent=right===qs.length?`🎉 All ${qs.length} correct!`:`Correct: ${right} / ${qs.length}`;
+}
+function markTabs(){
+  document.querySelectorAll('nav.tabs button').forEach(b=>{
+    const s=b.dataset.s, qs=s==='D'?CONCL:carQs(s);
+    const ok=qs.every(q=>answers[s][q.id]===q.answer);
+    let m=b.querySelector('.done-mark');
+    if(ok&&!m){m=document.createElement('span');m.className='done-mark';m.textContent='✓';b.append(m)}
+    if(!ok&&m)m.remove();
+  });
+}
+function fillSummary(){
+  ['A','B','C'].forEach(k=>{
+    const m=CARS[k].m, st=answers[k];
+    const c1=$('s'+k+'1'), c2=$('s'+k+'2');
+    const ok1=st['1']===m, ok2=st['2']===m;
+    c1.textContent=ok1?MOTION_SHORT[m]:'?'; c1.className=ok1?'':'blank';
+    c2.textContent=ok2?ACC_SHORT[m]:'?'; c2.className=ok2?'':'blank';
+  });
+}
+function buildMinis(){
+  const box=$('minis'); box.replaceChildren();
+  ['A','B','C'].forEach(k=>{
+    const c=CARS[k], d=document.createElement('div'); d.className='mini';
+    d.innerHTML=`<h3 style="color:var(${c.color})">${c.name}</h3>`;
+    const s=document.createElementNS(NS,'svg'); s.setAttribute('viewBox','0 0 480 300');
+    d.append(s);
+    const sub=document.createElement('p'); sub.className='sub';
+    sub.textContent=watched[k]?'Speed–time graph':'Not watched yet: go to Station '+c.n;
+    d.append(sub);
+    box.append(d);
+    plot(s,tt=>speed(c,tt),V_MAX,5,'Speed (m/s)',css(c.color),watched[k]?T_END:0,false);
+  });
+}
+
+/* ---------- stations ---------- */
+function load(s){
+  cur=s; running=false;
+  document.querySelectorAll('nav.tabs button').forEach(b=>{
+    const on=b.dataset.s===s; b.classList.toggle('active',on); b.setAttribute('aria-selected',on);
+  });
+  const isD=s==='D';
+  document.querySelector('.sim').style.display=isD?'none':'';
+  document.querySelector('.concl').style.display=isD?'grid':'none';
+  document.documentElement.style.setProperty('--accent',isD?css('--a'):css(CARS[s].color));
+  if(isD){buildMinis();fillSummary()}
+  else{
+    $('goal').innerHTML=`Station ${CARS[s].n}: press <b>▶ Start</b> and watch <b style="color:var(${CARS[s].color})">${CARS[s].name}</b> and its graph.`;
+    buildRoad();restart();
+  }
+  renderQs();
+}
+
+$('go').onclick=start;
+$('restart').onclick=restart;
+$('dots').onchange=()=>{if(cur!=='D')drawCar()};
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>load(b.dataset.s));
+$('fs').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(e){}};
+document.addEventListener('keydown',e=>{
+  const tag=e.target.tagName;
+  if(tag==='INPUT')return;
+  if(e.key===' '&&tag!=='BUTTON'){e.preventDefault();start()}
+  else if(e.key==='r'||e.key==='R')restart();
+  else if(e.key==='f'||e.key==='F')$('fs').click();
+  else if('1234'.includes(e.key)&&e.key.length===1)load('ABCD'['1234'.indexOf(e.key)]);
+});
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>load(cur));
+load('A');
+</script>
+</body>
+</html>
